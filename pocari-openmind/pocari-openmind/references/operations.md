@@ -13,7 +13,7 @@ Tạo công ty mới tại `.pocari-openmind/<company-slug>/`, xác minh đườ
 | `OFFICE.md` | Công ty, mục tiêu, project root, hồ sơ, CEO và ID đã xác minh, quyền, sơ đồ tổ chức/trách nhiệm phòng, ngày tạo, liên kết checkpoint mới nhất. |
 | `CLIENT.md` | Yêu cầu gốc, bối cảnh, tiêu chí nghiệm thu, điều kiện khách hàng muốn duyệt và câu hỏi còn mở. |
 | `PLAN.md` | Phạm vi, kế hoạch đã chốt, phụ thuộc, trạng thái từng đầu việc, kết quả và bước tiếp theo. |
-| `SESSIONS.md` | Vai trò, loại actor (CEO/subagent/chat/OpenCode), ID thật hoặc chưa xác minh, host/project khi có, title, `room_key`, `create_attempt`, owner, phạm vi, status, lỗi tool và liên kết bàn giao. |
+| `SESSIONS.md` | Vai trò, loại actor (CEO, phòng chat/session, nhân viên subagent hoặc OpenCode), ID thật hoặc chưa xác minh, host/project khi có, title, `room_key`, `create_attempt`, owner, phạm vi, status, lỗi tool và liên kết bàn giao. Mỗi phòng phải có session/chat ID riêng. |
 | `DECISIONS.md` | Thời điểm, quyết định, lý do, người chốt và tác động đến phạm vi/quyền. |
 | `status-<phong>.md` | Phạm vi phòng, owner, đã làm, đang làm, source/test, tiến trình, blocker và bước tiếp theo. |
 | `handoffs/LATEST.md` | Snapshot dự phòng của toàn dự án do CEO duy trì theo mẫu bên dưới. |
@@ -36,14 +36,14 @@ Nơi ghi status, tiến trình đang giữ và cách chuyển quyền
 Tiếp tục đầu việc đã giao đến khi hoàn tất hoặc gặp blocker thực sự
 ```
 
-Phòng Dự án chỉ nghiên cứu và đề xuất: lập kế hoạch, tiêu chí nghiệm thu, phân rã và gán đề xuất chuyên môn/owner cho từng đầu việc, cùng danh sách phòng/nhân sự. CEO chốt kế hoạch, tóm tắt vào `PLAN.md`, tạo Goal bằng công cụ nếu khả dụng, rồi mới tuyển phòng thi công và Phòng Kỹ thuật kiểm chứng. Chỉ CEO hoặc subagent Nhân sự do CEO tạo và được giao quyền mới được mở phòng/chat phòng. Phòng ban có nhu cầu phải đề xuất lý do, phạm vi, đầu ra và phụ thuộc cho CEO; không tự tuyển thêm phòng. Mỗi phòng ghi status riêng; CEO là writer của hồ sơ chung và `LATEST.md`. Nếu cần đổi writer hồ sơ chung, ghi nhận chuyển quyền trước.
+Phòng Dự án chỉ nghiên cứu và đề xuất: lập kế hoạch, tiêu chí nghiệm thu, phân rã và gán đề xuất chuyên môn/owner cho từng đầu việc, cùng danh sách phòng/nhân sự. CEO chốt kế hoạch, tóm tắt vào `PLAN.md`, tạo Goal bằng công cụ nếu khả dụng, rồi mới tuyển phòng thi công và Phòng Kỹ thuật kiểm chứng. Mỗi phòng là chat/session mới có ID riêng; nhân viên là subagent nằm trong session CEO/phòng, không thay thế phòng. Chỉ CEO hoặc subagent Nhân sự do CEO tạo và được giao quyền mới được mở phòng/chat phòng. Phòng ban có nhu cầu phải đề xuất lý do, phạm vi, đầu ra và phụ thuộc cho CEO; không tự tuyển thêm phòng. Mỗi phòng ghi status riêng; CEO là writer của hồ sơ chung và `LATEST.md`. Nếu cần đổi writer hồ sơ chung, ghi nhận chuyển quyền trước.
 
 ## Tuyển và đặt tên phòng
 
 Khi người dùng yêu cầu điều hành dự án bằng Openmind, CEO phải tạo Phòng Dự án mặc định, không chờ một yêu cầu tạo chat riêng. Phòng này chỉ nghiên cứu và báo cáo staffing plan; không khởi tạo phòng khác:
 
 1. Đọc registry trước; lấy `room_key` từ công ty + project + vai trò/phạm vi, không từ title. Giữ nguyên khóa khi đổi tên phòng. Phòng đã có hoặc đang queued/chưa rõ kết quả không được tạo lại.
-2. Dùng `list_projects` để khớp root với `path` sau chuẩn hóa đường dẫn trên host, rồi lấy `projectId`/`hostId` thật. Tái sử dụng kết quả cho các phòng cùng project; chỉ đọc lại khi cần xác minh thay đổi. Nếu không có match, dùng subagent và ghi lý do, không đoán ID hoặc tạo project khác.
+2. Dùng `list_projects` để khớp root với `path` sau chuẩn hóa đường dẫn trên host, rồi lấy `projectId`/`hostId` thật. Tái sử dụng kết quả cho các phòng cùng project; chỉ đọc lại khi cần xác minh thay đổi. Nếu không có match, không đoán ID, không tạo project khác và không dùng subagent thay phòng; ghi blocker session mới chưa tạo vào hồ sơ.
 3. Đặt tên CEO bằng `set_thread_title` thành `Phòng CEO - <tên công ty> - Điều phối`. Lỗi đổi tên được ghi riêng, không dùng nó để kết luận `create_thread` không hoạt động.
 4. Đọc schema `create_thread` đang được cung cấp. Với dự án dùng checkout hiện hành, payload tối thiểu theo schema hiện tại như sau:
 
@@ -72,14 +72,14 @@ Ghi `create_attempt: attempted` trước khi gọi. `create_thread` bắt đầu
 
 Đọc lỗi thực tế thay vì suy ra từ nhãn giao diện “Couldn't create chat”. Lưu thông báo lỗi gốc, tham số liên quan đã bỏ dữ liệu nhạy cảm, `room_key`, thời điểm và `create_attempt` vào registry.
 
-- Nếu lỗi xác nhận không tạo chat (validation/schema, project không hợp lệ, thiếu quyền), đặt `create_attempt: failed`. Tạm ngừng toàn bộ `create_thread` cho project đó bằng `chat_creation: unavailable` trong `SESSIONS.md`, CEO tạo/ủy quyền subagent có tên cho phạm vi cần làm rồi tiếp tục. Không thử cùng lỗi trên phòng khác, đổi title để lách khóa hay suy đoán thêm schema.
+- Nếu lỗi xác nhận không tạo chat (validation/schema, project không hợp lệ, thiếu quyền), đặt `create_attempt: failed`. Tạm ngừng toàn bộ `create_thread` cho project đó bằng `chat_creation: unavailable` trong `SESSIONS.md`; không dùng subagent làm phòng thay thế. CEO vẫn điều phối và tiếp tục phần độc lập không cần session phòng bị chặn. Không thử cùng lỗi trên phòng khác, đổi title để lách khóa hay suy đoán thêm schema.
 - Nếu timeout, mất kết nối, lỗi chung không xác nhận kết quả hoặc phiên bị ngắt sau `attempted`, đặt `create_attempt: unknown`. Đối chiếu `list_threads` và `read_thread` bằng project/host/title/context. Chat có thể đã được tạo; chưa khởi chạy writer fallback trùng phạm vi. Nếu vẫn chưa xác minh được, làm phần độc lập và nêu đúng điều kiện đang chờ.
-- Chỉ mở lại việc tạo chat khi có bằng chứng sửa nguyên nhân (payload đã đối chiếu schema và lỗi gốc, project/quyền đã đổi, dịch vụ đã phục hồi), hoặc người dùng yêu cầu thử lại. Kiểm tra chat trùng trước, ghi lý do mở khóa và thực hiện một lần đã sửa. Nếu vẫn lỗi, khóa lại và fallback; chuyển turn mới hoặc đổi tên phòng không phải bằng chứng phục hồi.
+- Chỉ mở lại việc tạo chat khi có bằng chứng sửa nguyên nhân (payload đã đối chiếu schema và lỗi gốc, project/quyền đã đổi, dịch vụ đã phục hồi), hoặc người dùng yêu cầu thử lại. Kiểm tra chat trùng trước, ghi lý do mở khóa và thực hiện một lần đã sửa. Nếu vẫn lỗi, khóa lại và giữ phòng ở trạng thái chưa được tạo; chuyển turn mới hoặc đổi tên phòng không phải bằng chứng phục hồi.
 - Lỗi đổi tên không ngăn việc tạo phòng khi các công cụ đó vẫn hoạt động. Lỗi `wait_threads`/`read_thread` không xóa một chat đã tạo thành công; giữ ID và kiểm tra khả năng theo dõi, không tạo chat thay thế. Không báo “đã tạo” hoặc “đã đặt tên” khi chưa có xác nhận.
 
 Đây là điều kiện dừng thử lại một thao tác lỗi, không phải ngân sách request của dự án. CEO vẫn tiếp tục công việc khả dụng và lưu checkpoint/bàn giao.
 
-Ưu tiên giao OpenCode cho đầu việc đơn giản, nhỏ, độc lập khi CLI sẵn có; đây không chỉ là phương án khi không tạo được subagent. Dùng subagent cho việc phức tạp, nhiều bước hoặc cần phối hợp liên tục. Nếu dùng OpenCode, chạy trong project root; ghi process/session ID hoặc log path thực tế nếu có. Một process còn chạy không được coi là đã hoàn tất chỉ vì lượt gọi công cụ kết thúc. Kiểm tra trạng thái trước khi khởi chạy lại để tránh hai writer.
+Ưu tiên giao OpenCode cho đầu việc đơn giản, nhỏ, độc lập khi CLI sẵn có; đây là công cụ thực thi, không phải nhân viên hay phòng/session. Nhân viên là subagent được tạo trong session của CEO/phòng; dùng subagent cho việc phức tạp, nhiều bước hoặc cần phối hợp liên tục. Nếu dùng OpenCode, chạy trong project root; ghi process/session ID hoặc log path thực tế nếu có. Một process còn chạy không được coi là đã hoàn tất chỉ vì lượt gọi công cụ kết thúc. Kiểm tra trạng thái trước khi khởi chạy lại để tránh hai writer.
 
 ## Ghi checkpoint
 

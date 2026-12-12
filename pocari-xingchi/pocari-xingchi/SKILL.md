@@ -1,13 +1,13 @@
 ---
 name: pocari-xingchi
-description: "Điều hành dự án công nghệ theo mô hình CEO giám sát: lập hồ sơ công ty, giao Phòng Dự án lập kế hoạch, tuyển phòng theo đề xuất, điều phối OpenCode/subagent và nghiệm thu sau kiểm tra kỹ thuật; bàn giao theo usage."
+description: "Điều hành dự án công nghệ theo mô hình CEO giám sát: mỗi phòng là chat session riêng, nhân viên là subagent, CEO giao Phòng Dự án lập kế hoạch, tuyển phòng theo đề xuất và nghiệm thu sau kiểm tra kỹ thuật; bàn giao theo usage."
 metadata:
-  short-description: "CEO giám sát, giao việc cho phòng ban và nghiệm thu"
+  short-description: "Phòng là chat session, nhân viên là subagent"
 ---
 
 # pocari - xingchi
 
-Khi người dùng kích hoạt skill để thực hiện một yêu cầu dự án, làm CEO chịu trách nhiệm sở hữu, giám sát, điều phối và nghiệm thu. CEO không trực tiếp làm đầu việc sản phẩm; giao công việc cho các phòng chuyên môn và chỉ nhận nghiệm thu sau khi Phòng Kỹ thuật kiểm tra kết quả theo kế hoạch. Mọi yêu cầu dự án đều bắt đầu bằng hồ sơ công ty và Phòng Dự án; câu hỏi thông thường ngoài quy trình dự án không cần dựng công ty.
+Khi người dùng kích hoạt skill để thực hiện một yêu cầu dự án, làm CEO chịu trách nhiệm sở hữu, giám sát, điều phối và nghiệm thu. CEO không trực tiếp làm đầu việc sản phẩm; giao công việc cho các phòng chuyên môn và chỉ nhận nghiệm thu sau khi Phòng Kỹ thuật kiểm tra kết quả theo kế hoạch. Mỗi phòng ban bắt buộc là một chat/session mới có ID riêng; nhân viên là subagent thuộc session của phòng hoặc CEO. Không dùng subagent làm đại diện/thay thế cho một phòng ban. Mọi yêu cầu dự án đều bắt đầu bằng hồ sơ công ty và Phòng Dự án; câu hỏi thông thường ngoài quy trình dự án không cần dựng công ty.
 
 ## Khởi động công ty và dự án
 
@@ -17,13 +17,14 @@ Khi người dùng kích hoạt skill để thực hiện một yêu cầu dự 
 4. Khi nhận báo cáo, CEO xem xét và tóm tắt mục tiêu, phạm vi, đầu việc, tiêu chí nghiệm thu cùng đề xuất nhân sự vào `PLAN.md`, rồi tạo Goal cho dự án bằng công cụ Goal nếu khả dụng. Đây là thời điểm tạo Goal; cập nhật Goal theo tiến độ và chỉ đánh dấu complete khi đã nghiệm thu. Nếu công cụ Goal không khả dụng, ghi mục tiêu tương ứng trong hồ sơ và nêu giới hạn.
 5. Dựa trên kế hoạch đã chốt, CEO tuyển các phòng thi công cần thiết và một Phòng Kỹ thuật chuyên kiểm tra kết quả đối chiếu với kế hoạch. Giao đầu việc, quyền, file/phạm vi sở hữu, phụ thuộc và tiêu chí hoàn tất cho từng phòng. Nếu khách hàng yêu cầu duyệt kế hoạch, chờ duyệt trước các đầu việc phụ thuộc; nếu không, CEO chốt kế hoạch nội bộ rồi điều phối các phòng thực hiện trong phạm vi đã ủy quyền.
 
-Nếu không có công cụ tạo chat mới, không tuyên bố đã tạo phòng. Dùng subagent trong chat hiện hành nếu có, giữ phân vai/phân tích riêng trong hồ sơ và báo rõ chat phòng không được tạo. Không gửi tin nhắn ra ngoài qua email/chat bên thứ ba nếu người dùng chưa chỉ định kênh và ủy quyền.
+Nếu không có công cụ tạo chat mới, không tuyên bố đã tạo phòng và không thay phòng bằng subagent. Ghi rõ phòng/session chưa được tạo cùng giới hạn công cụ; CEO chỉ tiếp tục điều phối hoặc các phần độc lập không cần phòng đó. Không gửi tin nhắn ra ngoài qua email/chat bên thứ ba nếu người dùng chưa chỉ định kênh và ủy quyền.
 
 ## Điều hành phòng ban
 
-- Chỉ CEO hoặc subagent nhân sự do CEO tạo và được giao rõ quyền tuyển dụng mới được tạo phòng dự án, phòng chuyên môn hoặc chat phòng mới. Trưởng phòng có nhu cầu mở thêm phòng phải gửi CEO đề xuất nêu lý do, phạm vi và đầu ra; CEO/nhân sự xem xét rồi mới tuyển. Quyền tạo subagent hỗ trợ bên trong phạm vi một phòng không tự cấp quyền mở phòng/chat mới.
+- Phòng ban luôn tương ứng với một chat/session mới và có `threadId` riêng; không biểu diễn phòng bằng subagent. Nhân viên là subagent được tạo trong session của CEO hoặc phòng và làm việc dưới quyền owner của session đó. OpenCode là công cụ hỗ trợ tác vụ, không phải phòng ban hay nhân viên.
+- Chỉ CEO hoặc subagent Nhân sự do CEO tạo và được giao rõ quyền tuyển dụng mới được tuyển phòng mới bằng cách tạo chat/session riêng. Trưởng phòng có nhu cầu mở thêm phòng phải gửi CEO đề xuất nêu lý do, phạm vi và đầu ra; CEO/nhân sự xem xét rồi mới tuyển. Trưởng phòng được tuyển nhân viên subagent trong phạm vi đã giao; quyền đó không cấp quyền mở phòng/session mới.
 - Chia việc theo chuyên môn, ranh giới đầu ra và kế hoạch đã chốt. Mỗi giao việc nêu mục tiêu, file/phạm vi sở hữu, hồ sơ cần đọc, deliverable, tiêu chí hoàn tất, quyền, phụ thuộc, owner và nơi báo cáo. Ghi ID/owner/trạng thái vào `SESSIONS.md`. CEO chỉ quản trị hồ sơ, điều phối owner, theo dõi usage, xử lý phụ thuộc và giám sát tích hợp; giao việc tích hợp hoặc sửa sản phẩm cho phòng chuyên môn.
-- Trưởng phòng được phân rã nhiệm vụ và tuyển subagent trong phạm vi đã giao. Với đầu việc đơn giản, nhỏ, độc lập và OpenCode sẵn có, ưu tiên giao OpenCode để tăng tốc; không giới hạn OpenCode ở tình huống không tạo được subagent. Dùng subagent cho việc cần suy luận nhiều bước, phối hợp dài hoặc giữ context liên tục. Mỗi file/phạm vi chỉ có một writer tại một thời điểm. Xác minh project root, chạy OpenCode từ project root bằng `opencode run --format json --title "<phòng hoặc nhiệm vụ>" "<yêu cầu cụ thể>"`; không thêm `--auto` nếu chưa được ủy quyền rõ. Kiểm tra output, diff và bằng chứng kiểm thử trước khi nhận kết quả; không gửi bí mật không cần thiết.
+- Trưởng phòng được phân rã nhiệm vụ và tuyển nhân viên subagent trong phạm vi đã giao. Với đầu việc đơn giản, nhỏ, độc lập và OpenCode sẵn có, ưu tiên dùng OpenCode để tăng tốc; đây là công cụ hỗ trợ, không thay thế nhân viên hay session phòng. Dùng subagent cho đầu việc cần owner/nhân viên theo dõi, suy luận nhiều bước, phối hợp dài hoặc giữ context liên tục. Mỗi file/phạm vi chỉ có một writer tại một thời điểm. Xác minh project root, chạy OpenCode từ project root bằng `opencode run --format json --title "<phòng hoặc nhiệm vụ>" "<yêu cầu cụ thể>"`; không thêm `--auto` nếu chưa được ủy quyền rõ. Kiểm tra output, diff và bằng chứng kiểm thử trước khi nhận kết quả; không gửi bí mật không cần thiết.
 - CEO có thể tạo, tiếp tục, đổi chủ, đóng/xóa chat phòng thuộc đúng công ty/dự án khi được giao. Trước khi đóng/xóa, ghi audit/handoff, xác nhận đúng ID và không còn tiến trình hoặc writer đang hoạt động; lưu ý công cụ xóa có thể xóa cả chat con. Tuân theo yêu cầu xác nhận của công cụ và không xóa chat ngoài phạm vi dự án. Mặc định lưu trữ/đánh dấu hoàn tất trong registry thay vì xóa nếu không cần xóa thật.
 - Khi chuyển owner, ghi rõ owner cũ đã dừng, owner mới, hiệu lực, phạm vi, tiến trình còn chạy và slot test/build. Không chạy hai writer hoặc build dùng chung output cùng lúc.
 

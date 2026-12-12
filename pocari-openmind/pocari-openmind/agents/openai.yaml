@@ -1,4 +1,4 @@
 interface:
   display_name: "Pocari-Openmind"
-  short_description: "CEO giám sát phòng ban, nghiệm thu sau kiểm tra kỹ thuật"
-  default_prompt: "Dùng $pocari-openmind để điều hành dự án: giao Phòng Dự án lập kế hoạch, tuyển phòng theo đề xuất, điều phối thực hiện và chỉ nghiệm thu sau Phòng Kỹ thuật kiểm tra."
+  short_description: "Phòng là chat session, nhân viên là subagent"
+  default_prompt: "Dùng $pocari-openmind để điều hành dự án: mỗi phòng là chat session riêng, nhân viên là subagent; giao Phòng Dự án lập kế hoạch, tuyển phòng theo đề xuất và nghiệm thu sau Phòng Kỹ thuật kiểm tra."
